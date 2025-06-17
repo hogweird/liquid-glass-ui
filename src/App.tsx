@@ -56,6 +56,9 @@ export function App() {
       gl.uniform2f(gu.uResolution, canvas.width, canvas.height)
       gl.uniform4f(gu.uRect, (canvas.width - pw) / 2, (canvas.height - ph) / 2, pw, ph)
       gl.uniform1f(gu.uRadius, 40 * dpr)
+      gl.uniform1f(gu.uBevel, 28 * dpr)
+      gl.uniform1f(gu.uRefraction, 40 * dpr)
+      gl.uniform1i(gu.uBackdrop, 0)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
       raf = requestAnimationFrame(frame)
     }

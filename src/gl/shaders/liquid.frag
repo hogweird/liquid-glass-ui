@@ -1,8 +1,12 @@
 #version 300 es
 precision highp float;
 
+uniform sampler2D uBackdrop;
+uniform vec2 uResolution;
 uniform vec4 uRect;
 uniform float uRadius;
+uniform float uBevel;
+uniform float uRefraction;
 in vec2 vPx;
 out vec4 outColor;
 
@@ -11,11 +15,29 @@ float sdRoundRect(vec2 p, vec2 b, float r) {
   return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
+vec2 sdGrad(vec2 p, vec2 b, float r) {
+  vec2 e = vec2(0.5, 0.0);
+  return normalize(vec2(
+    sdRoundRect(p + e.xy, b, r) - sdRoundRect(p - e.xy, b, r),
+    sdRoundRect(p + e.yx, b, r) - sdRoundRect(p - e.yx, b, r)
+  ) + 1e-6);
+}
+
 void main() {
   vec2 halfSize = uRect.zw * 0.5;
   vec2 p = vPx - (uRect.xy + halfSize);
   float d = sdRoundRect(p, halfSize, uRadius);
   float a = clamp(0.5 - d, 0.0, 1.0);
-  vec3 col = vec3(1.0);
-  outColor = vec4(col * a * 0.35, a * 0.35);
+
+  float bevel = min(uBevel, uRadius);
+  float t = clamp(1.0 + d / bevel, 0.0, 1.0);
+  // quarter circle profile, slope blows up at the rim so clamp it
+  float slope = t / sqrt(max(1.0 - t * t, 0.02));
+  vec3 n = normalize(vec3(sdGrad(p, halfSize, uRadius) * slope, 1.0));
+
+  vec2 uv = vPx / uResolution;
+  vec2 off = -n.xy * uRefraction / uResolution;
+  vec3 col = texture(uBackdrop, uv + off).rgb;
+  col = col * 1.04 + 0.04;
+  outColor = vec4(col * a, a);
 }
