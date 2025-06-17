@@ -3,6 +3,8 @@ import { createProgram, createTexture, getUniforms } from './gl/gl'
 import { drawBackdrop } from './gl/backdrop'
 import fullscreenVert from './gl/shaders/fullscreen.vert?raw'
 import backdropFrag from './gl/shaders/backdrop.frag?raw'
+import panelVert from './gl/shaders/panel.vert?raw'
+import liquidFrag from './gl/shaders/liquid.frag?raw'
 
 export function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -19,6 +21,8 @@ export function App() {
     const ctx = bd.getContext('2d')!
     const prog = createProgram(gl, fullscreenVert, backdropFrag)
     const u = getUniforms(gl, prog)
+    const glass = createProgram(gl, panelVert, liquidFrag)
+    const gu = getUniforms(gl, glass)
     const tex = createTexture(gl)
 
     let raf = 0
@@ -39,7 +43,20 @@ export function App() {
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.useProgram(prog)
       gl.uniform1i(u.uBackdrop, 0)
+      gl.disable(gl.BLEND)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+      // one test panel in the middle
+      const dpr = devicePixelRatio
+      const pw = 420 * dpr
+      const ph = 260 * dpr
+      gl.useProgram(glass)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+      gl.uniform2f(gu.uResolution, canvas.width, canvas.height)
+      gl.uniform4f(gu.uRect, (canvas.width - pw) / 2, (canvas.height - ph) / 2, pw, ph)
+      gl.uniform1f(gu.uRadius, 40 * dpr)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
