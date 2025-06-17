@@ -38,6 +38,8 @@ export function App() {
       drawBackdrop(ctx, bd.width, bd.height)
 
       gl.bindTexture(gl.TEXTURE_2D, tex)
+      // canvas rows go top-down, gl wants bottom-up. everything was upside down
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bd)
 
       gl.viewport(0, 0, canvas.width, canvas.height)
