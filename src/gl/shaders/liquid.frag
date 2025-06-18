@@ -8,6 +8,8 @@ uniform float uRadius;
 uniform float uBevel;
 uniform float uRefraction;
 uniform float uAberration;
+uniform float uFrost;
+uniform float uBlur;
 in vec2 vPx;
 out vec4 outColor;
 
@@ -22,6 +24,18 @@ vec2 sdGrad(vec2 p, vec2 b, float r) {
     sdRoundRect(p + e.xy, b, r) - sdRoundRect(p - e.xy, b, r),
     sdRoundRect(p + e.yx, b, r) - sdRoundRect(p - e.yx, b, r)
   ) + 1e-6);
+}
+
+// TODO 81 taps, way too slow for more than one panel
+vec3 boxBlur(vec2 uv) {
+  vec3 acc = vec3(0.0);
+  vec2 stp = uBlur / uResolution;
+  for (int y = -4; y <= 4; y++) {
+    for (int x = -4; x <= 4; x++) {
+      acc += texture(uBackdrop, uv + vec2(x, y) * stp).rgb;
+    }
+  }
+  return acc / 81.0;
 }
 
 void main() {
@@ -44,6 +58,7 @@ void main() {
     texture(uBackdrop, uv + off).g,
     texture(uBackdrop, uv + off * (1.0 + uAberration)).b
   );
+  col = mix(col, boxBlur(uv + off), uFrost);
   col = col * 1.04 + 0.04;
   outColor = vec4(col * a, a);
 }

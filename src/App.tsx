@@ -61,6 +61,8 @@ export function App() {
       gl.uniform1f(gu.uBevel, 28 * dpr)
       gl.uniform1f(gu.uRefraction, 40 * dpr)
       gl.uniform1f(gu.uAberration, 0.15)
+      gl.uniform1f(gu.uFrost, 0.7)
+      gl.uniform1f(gu.uBlur, 4 * dpr)
       gl.uniform1i(gu.uBackdrop, 0)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
       raf = requestAnimationFrame(frame)
