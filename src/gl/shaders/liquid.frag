@@ -7,6 +7,7 @@ uniform vec4 uRect;
 uniform float uRadius;
 uniform float uBevel;
 uniform float uRefraction;
+uniform float uAberration;
 in vec2 vPx;
 out vec4 outColor;
 
@@ -37,7 +38,12 @@ void main() {
 
   vec2 uv = vPx / uResolution;
   vec2 off = -n.xy * uRefraction / uResolution;
-  vec3 col = texture(uBackdrop, uv + off).rgb;
+  // red bends less than blue
+  vec3 col = vec3(
+    texture(uBackdrop, uv + off * (1.0 - uAberration)).r,
+    texture(uBackdrop, uv + off).g,
+    texture(uBackdrop, uv + off * (1.0 + uAberration)).b
+  );
   col = col * 1.04 + 0.04;
   outColor = vec4(col * a, a);
 }
