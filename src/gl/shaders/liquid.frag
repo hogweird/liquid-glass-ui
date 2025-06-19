@@ -10,6 +10,8 @@ uniform float uRefraction;
 uniform float uAberration;
 uniform float uFrost;
 uniform float uBlur;
+uniform vec2 uPointer;
+uniform float uDpr;
 in vec2 vPx;
 out vec4 outColor;
 
@@ -60,5 +62,12 @@ void main() {
   );
   col = mix(col, boxBlur(uv + off), uFrost);
   col = col * 1.04 + 0.04;
+
+  // light hovers a bit above the screen, at the pointer
+  vec3 L = normalize(vec3(uPointer - vPx, 220.0 * uDpr));
+  vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
+  float spec = pow(max(dot(n, H), 0.0), 80.0) * t;
+  float edge = smoothstep(-2.0 * uDpr, 0.0, d) * 0.35;
+  col += spec * 0.9 + edge;
   outColor = vec4(col * a, a);
 }

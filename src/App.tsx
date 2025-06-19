@@ -25,6 +25,14 @@ export function App() {
     const gu = getUniforms(gl, glass)
     const tex = createTexture(gl)
 
+    const pointer = { x: innerWidth / 2, y: innerHeight / 3 }
+    const smooth = { ...pointer }
+    const onMove = (e: PointerEvent) => {
+      pointer.x = e.clientX
+      pointer.y = e.clientY
+    }
+    addEventListener('pointermove', onMove)
+
     let raf = 0
     const frame = () => {
       const w = innerWidth
@@ -64,11 +72,18 @@ export function App() {
       gl.uniform1f(gu.uFrost, 0.7)
       gl.uniform1f(gu.uBlur, 4 * dpr)
       gl.uniform1i(gu.uBackdrop, 0)
+      smooth.x += (pointer.x - smooth.x) * 0.12
+      smooth.y += (pointer.y - smooth.y) * 0.12
+      gl.uniform2f(gu.uPointer, smooth.x * dpr, canvas.height - smooth.y * dpr)
+      gl.uniform1f(gu.uDpr, dpr)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('pointermove', onMove)
+    }
   }, [])
 
   return <canvas ref={canvasRef} className="stage" />
