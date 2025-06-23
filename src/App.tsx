@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { createProgram, createTexture, getUniforms } from './gl/gl'
-import { drawBackdrop } from './gl/backdrop'
+import { blobs } from './backdrops/blobs'
 import fullscreenVert from './gl/shaders/fullscreen.vert?raw'
 import backdropFrag from './gl/shaders/backdrop.frag?raw'
 import panelVert from './gl/shaders/panel.vert?raw'
@@ -40,10 +40,11 @@ export function App() {
       if (canvas.width !== w * devicePixelRatio) {
         canvas.width = w * devicePixelRatio
         canvas.height = h * devicePixelRatio
-        bd.width = w
-        bd.height = h
+        // backdrop at half res, it's all soft anyway
+        bd.width = Math.ceil(w / 2)
+        bd.height = Math.ceil(h / 2)
       }
-      drawBackdrop(ctx, bd.width, bd.height)
+      blobs.draw(ctx, bd.width, bd.height, performance.now() / 1000)
 
       gl.bindTexture(gl.TEXTURE_2D, tex)
       // canvas rows go top-down, gl wants bottom-up. everything was upside down
