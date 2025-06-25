@@ -1,0 +1,161 @@
+import { createProgram, createTexture, getUniforms } from './gl'
+import { toGlRect } from './math'
+import type { Backdrop } from '../backdrops/types'
+import fullscreenVert from './shaders/fullscreen.vert?raw'
+import backdropFrag from './shaders/backdrop.frag?raw'
+import panelVert from './shaders/panel.vert?raw'
+import glassFrag from './shaders/glass.frag?raw'
+
+export interface PanelOptions {
+  radius: number
+  bevel: number
+  refraction: number
+  aberration: number
+  frost: number
+  z: number
+}
+
+export const defaultPanel: PanelOptions = {
+  radius: 24,
+  bevel: 20,
+  refraction: 24,
+  aberration: 0.12,
+  frost: 0.6,
+  z: 0,
+}
+
+export function resolveOptions(opts: Partial<PanelOptions>): PanelOptions {
+  const out = { ...defaultPanel }
+  for (const k of Object.keys(opts) as (keyof PanelOptions)[]) {
+    const v = opts[k]
+    if (v !== undefined) out[k] = v
+  }
+  return out
+}
+
+interface Panel {
+  el: HTMLElement
+  opts: () => PanelOptions
+}
+
+export class GlassRenderer {
+  private backdropProg: WebGLProgram
+  private backdropU: Record<string, WebGLUniformLocation>
+  private glassProg: WebGLProgram
+  private glassU: Record<string, WebGLUniformLocation>
+  private tex: WebGLTexture
+  private bd = document.createElement('canvas')
+  private ctx = this.bd.getContext('2d')!
+  private panels = new Set<Panel>()
+  private pointer = { x: innerWidth / 2, y: innerHeight / 3 }
+  private light = { ...this.pointer }
+  private raf = 0
+  private dirty = true
+  private backdrop: Backdrop
+
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private gl: WebGL2RenderingContext,
+    backdrop: Backdrop,
+  ) {
+    this.backdrop = backdrop
+    this.backdropProg = createProgram(gl, fullscreenVert, backdropFrag)
+    this.backdropU = getUniforms(gl, this.backdropProg)
+    this.glassProg = createProgram(gl, panelVert, glassFrag)
+    this.glassU = getUniforms(gl, this.glassProg)
+    this.tex = createTexture(gl)
+  }
+
+  setBackdrop(b: Backdrop) {
+    this.backdrop = b
+    this.dirty = true
+  }
+
+  add(el: HTMLElement, opts: () => PanelOptions) {
+    const p = { el, opts }
+    this.panels.add(p)
+    return () => {
+      this.panels.delete(p)
+    }
+  }
+
+  start() {
+    addEventListener('pointermove', this.onMove)
+    this.raf = requestAnimationFrame(this.frame)
+  }
+
+  stop() {
+    cancelAnimationFrame(this.raf)
+    removeEventListener('pointermove', this.onMove)
+  }
+
+  private onMove = (e: PointerEvent) => {
+    this.pointer.x = e.clientX
+    this.pointer.y = e.clientY
+  }
+
+  private resize() {
+    const { canvas } = this
+    const dpr = devicePixelRatio
+    const w = Math.round(innerWidth * dpr)
+    const h = Math.round(innerHeight * dpr)
+    if (canvas.width === w && canvas.height === h) return
+    canvas.width = w
+    canvas.height = h
+    // backdrop at half css res, it's all soft anyway
+    this.bd.width = Math.ceil(innerWidth / 2)
+    this.bd.height = Math.ceil(innerHeight / 2)
+    this.dirty = true
+  }
+
+  private frame = (now: number) => {
+    const { gl, canvas } = this
+    this.resize()
+
+    if (this.dirty || this.backdrop.animated) {
+      this.backdrop.draw(this.ctx, this.bd.width, this.bd.height, now / 1000)
+      gl.bindTexture(gl.TEXTURE_2D, this.tex)
+      // canvas rows go top-down, gl wants bottom-up
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.bd)
+      this.dirty = false
+    }
+
+    gl.viewport(0, 0, canvas.width, canvas.height)
+    gl.disable(gl.BLEND)
+    gl.useProgram(this.backdropProg)
+    gl.uniform1i(this.backdropU.uBackdrop, 0)
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+
+    const dpr = devicePixelRatio
+    this.light.x += (this.pointer.x - this.light.x) * 0.12
+    this.light.y += (this.pointer.y - this.light.y) * 0.12
+
+    const u = this.glassU
+    gl.useProgram(this.glassProg)
+    gl.enable(gl.BLEND)
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    gl.uniform1i(u.uBackdrop, 0)
+    gl.uniform2f(u.uResolution, canvas.width, canvas.height)
+    gl.uniform2f(u.uPointer, this.light.x * dpr, canvas.height - this.light.y * dpr)
+    gl.uniform1f(u.uDpr, dpr)
+    gl.uniform1f(u.uBlur, 4 * dpr)
+
+    const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
+    list.sort((a, b) => a.o.z - b.o.z)
+    for (const { el, o } of list) {
+      const r = el.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      const g = toGlRect(r, canvas.height)
+      gl.uniform4f(u.uRect, g.x, g.y, g.w, g.h)
+      gl.uniform1f(u.uRadius, o.radius * dpr)
+      gl.uniform1f(u.uBevel, o.bevel * dpr)
+      gl.uniform1f(u.uRefraction, o.refraction * dpr)
+      gl.uniform1f(u.uAberration, o.aberration)
+      gl.uniform1f(u.uFrost, o.frost)
+      gl.drawArrays(gl.TRIANGLES, 0, 6)
+    }
+
+    this.raf = requestAnimationFrame(this.frame)
+  }
+}

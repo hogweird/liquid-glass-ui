@@ -6,10 +6,41 @@ body,
   background: #111;
 }
 
-.stage {
+body {
+  font-family: system-ui, sans-serif;
+  color: #fff;
+}
+
+.glass-stage {
   position: fixed;
   inset: 0;
   width: 100%;
   height: 100%;
   display: block;
+  z-index: 0;
+}
+
+.glass-root {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+}
+
+.glass {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.glass h1 {
+  margin: 0 0 8px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.center {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
 }
