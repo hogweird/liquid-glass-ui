@@ -146,7 +146,7 @@ export class GlassRenderer {
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
-      const g = toGlRect(r, canvas.height)
+      const g = toGlRect(r, dpr, canvas.height)
       gl.uniform4f(u.uRect, g.x, g.y, g.w, g.h)
       gl.uniform1f(u.uRadius, o.radius * dpr)
       gl.uniform1f(u.uBevel, o.bevel * dpr)
