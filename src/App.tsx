@@ -2,7 +2,9 @@ import { GlassProvider } from './components/GlassProvider'
 import { GlassCard } from './components/GlassCard'
 import { Dock, type DockItem } from './components/Dock'
 import { icons } from './components/icons'
-import { blobs } from './backdrops/blobs'
+import { Toolbar } from './components/Toolbar'
+import { backdrops } from './backdrops'
+import { useState } from 'react'
 
 const dockItems: DockItem[] = [
   { id: 'music', label: 'Music', icon: icons.music, color: 'linear-gradient(160deg,#ff6a88,#ff2d55)' },
@@ -14,8 +16,15 @@ const dockItems: DockItem[] = [
 ]
 
 export function App() {
+  const [bd, setBd] = useState('blobs')
   return (
-    <GlassProvider backdrop={blobs}>
+    <GlassProvider backdrop={backdrops[bd]}>
+      <Toolbar
+        className="topbar"
+        items={Object.keys(backdrops).map((id) => ({ id, label: id }))}
+        value={bd}
+        onChange={setBd}
+      />
       <div className="center">
         <GlassCard style={{ width: 380, padding: 28 }}>
           <h1>liquid glass</h1>
