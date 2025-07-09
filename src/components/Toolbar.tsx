@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react'
-import { useGlass } from './useGlass'
+import { glassClass, useGlass } from './useGlass'
 import './toolbar.css'
 
 export interface ToolbarItem {
@@ -16,10 +16,10 @@ interface Props {
 
 export function Toolbar({ items, value, onChange, className }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  useGlass(ref, { radius: 22, bevel: 14, frost: 0.55, refraction: 14, z: 5 })
+  const mode = useGlass(ref, { radius: 22, bevel: 14, frost: 0.55, refraction: 14, z: 5 })
 
   return (
-    <div ref={ref} className={'glass toolbar ' + (className ?? '')} role="tablist">
+    <div ref={ref} className={glassClass(mode, 'toolbar ' + (className ?? ''))} role="tablist">
       {items.map((it) => (
         <button
           key={it.id}

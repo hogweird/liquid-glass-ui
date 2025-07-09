@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { useGlass } from './useGlass'
+import { glassClass, useGlass } from './useGlass'
 
 export interface DockItem {
   id: string
@@ -31,12 +31,12 @@ function scaleFor(i: number, n: number, px: number | null) {
 export function Dock({ items }: { items: DockItem[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [px, setPx] = useState<number | null>(null)
-  useGlass(ref, { radius: 26, frost: 0.5, refraction: 18, z: 5 })
+  const mode = useGlass(ref, { radius: 26, frost: 0.5, refraction: 18, z: 5 })
 
   return (
     <div
       ref={ref}
-      className="glass dock"
+      className={glassClass(mode, 'dock')}
       onPointerMove={(e) => {
         const r = ref.current!.getBoundingClientRect()
         setPx(e.clientX - (r.left + r.width / 2))

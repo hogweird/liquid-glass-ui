@@ -1,6 +1,6 @@
 import { useRef, type HTMLAttributes } from 'react'
 import type { PanelOptions } from '../glass/renderer'
-import { useGlass } from './useGlass'
+import { glassClass, useGlass } from './useGlass'
 
 type Props = HTMLAttributes<HTMLDivElement> & Partial<PanelOptions>
 
@@ -17,11 +17,11 @@ export function GlassCard({
   ...rest
 }: Props) {
   const ref = useRef<HTMLDivElement>(null)
-  useGlass(ref, { radius, bevel, refraction, aberration, frost, z })
+  const mode = useGlass(ref, { radius, bevel, refraction, aberration, frost, z })
   return (
     <div
       ref={ref}
-      className={'glass ' + (className ?? '')}
+      className={glassClass(mode, className)}
       style={{ borderRadius: radius, ...style }}
       {...rest}
     >
