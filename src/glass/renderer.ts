@@ -129,8 +129,14 @@ export class GlassRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     const dpr = devicePixelRatio
-    this.light.x += (this.pointer.x - this.light.x) * 0.12
-    this.light.y += (this.pointer.y - this.light.y) * 0.12
+    if (this.reducedMotion) {
+      // parked up top-left, a light swimming after the cursor is motion too
+      this.light.x = innerWidth * 0.2
+      this.light.y = -innerHeight * 0.1
+    } else {
+      this.light.x += (this.pointer.x - this.light.x) * 0.12
+      this.light.y += (this.pointer.y - this.light.y) * 0.12
+    }
 
     const u = this.glassU
     gl.useProgram(this.glassProg)
