@@ -88,3 +88,9 @@ body {
   width: 50%;
   height: 50%;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-item {
+    transition: none;
+  }
+}

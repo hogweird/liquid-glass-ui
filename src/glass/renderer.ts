@@ -52,6 +52,7 @@ export class GlassRenderer {
   private raf = 0
   private dirty = true
   private backdrop: Backdrop
+  reducedMotion = false
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -112,7 +113,7 @@ export class GlassRenderer {
     const { gl, canvas } = this
     this.resize()
 
-    if (this.dirty || this.backdrop.animated) {
+    if (this.dirty || (this.backdrop.animated && !this.reducedMotion)) {
       this.backdrop.draw(this.ctx, this.bd.width, this.bd.height, now / 1000)
       gl.bindTexture(gl.TEXTURE_2D, this.tex)
       // canvas rows go top-down, gl wants bottom-up

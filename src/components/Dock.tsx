@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { glassClass, useGlass } from './useGlass'
+import { useGlassContext } from './GlassProvider'
 
 export interface DockItem {
   id: string
@@ -32,6 +33,7 @@ export function Dock({ items }: { items: DockItem[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [px, setPx] = useState<number | null>(null)
   const mode = useGlass(ref, { radius: 26, frost: 0.5, refraction: 18, z: 5 })
+  const { reducedMotion } = useGlassContext()
 
   return (
     <div
@@ -44,7 +46,7 @@ export function Dock({ items }: { items: DockItem[] }) {
       onPointerLeave={() => setPx(null)}
     >
       {items.map((it, i) => {
-        const size = BASE * scaleFor(i, items.length, px)
+        const size = BASE * scaleFor(i, items.length, reducedMotion ? null : px)
         return (
           <button
             key={it.id}

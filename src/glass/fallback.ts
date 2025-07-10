@@ -1,7 +1,7 @@
 import type { Backdrop } from '../backdrops/types'
 
 // css mode: no webgl, paint the backdrop into a plain 2d canvas and let backdrop-filter do the rest
-export function runBackdrop2d(canvas: HTMLCanvasElement, get: () => Backdrop) {
+export function runBackdrop2d(canvas: HTMLCanvasElement, get: () => Backdrop, still: () => boolean) {
   const ctx = canvas.getContext('2d')!
   let raf = 0
   let last: Backdrop | null = null
@@ -16,7 +16,7 @@ export function runBackdrop2d(canvas: HTMLCanvasElement, get: () => Backdrop) {
       dirty = true
     }
     const b = get()
-    if (b !== last || b.animated || dirty) {
+    if (b !== last || (b.animated && !still()) || dirty) {
       b.draw(ctx, w, h, now / 1000)
       last = b
     }
