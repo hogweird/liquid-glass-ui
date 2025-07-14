@@ -44,4 +44,25 @@ export const icons = {
       <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" />
     </svg>
   ),
+  play: (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z" />
+    </svg>
+  ),
+  pause: (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <rect x="6" y="4" width="4" height="16" rx="1.2" />
+      <rect x="14" y="4" width="4" height="16" rx="1.2" />
+    </svg>
+  ),
+  prev: (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M11 6v12L2.5 12zM21 6v12l-8.5-6z" />
+    </svg>
+  ),
+  next: (
+    <svg viewBox="0 0 24 24" fill="currentColor">
+      <path d="M13 6v12l8.5-6zM3 6v12l8.5-6z" />
+    </svg>
+  ),
 }

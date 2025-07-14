@@ -1,10 +1,13 @@
+import { useEffect, useState, type ReactNode } from 'react'
 import { GlassProvider } from './components/GlassProvider'
-import { GlassCard } from './components/GlassCard'
 import { Dock, type DockItem } from './components/Dock'
-import { icons } from './components/icons'
 import { Toolbar } from './components/Toolbar'
-import { backdrops } from './backdrops'
-import { useState } from 'react'
+import { icons } from './components/icons'
+import { blobs } from './backdrops/blobs'
+import { testcard } from './backdrops/testcard'
+import type { Backdrop } from './backdrops/types'
+import { Player } from './demos/Player'
+import { Sandbox } from './demos/Sandbox'
 
 const dockItems: DockItem[] = [
   { id: 'music', label: 'Music', icon: icons.music, color: 'linear-gradient(160deg,#ff6a88,#ff2d55)' },
@@ -15,23 +18,42 @@ const dockItems: DockItem[] = [
   { id: 'settings', label: 'Settings', icon: icons.settings, color: 'linear-gradient(160deg,#c4c9d4,#7d8494)' },
 ]
 
+interface Screen {
+  backdrop: Backdrop
+  view: () => ReactNode
+}
+
+const screens: Record<string, Screen> = {
+  player: { backdrop: blobs, view: () => <Player /> },
+  sandbox: { backdrop: testcard, view: () => <Sandbox /> },
+}
+
+function useHashScreen(fallback: string) {
+  const read = () => {
+    const h = location.hash.slice(1)
+    return h in screens ? h : fallback
+  }
+  const [id, setId] = useState(read)
+  useEffect(() => {
+    const on = () => setId(read())
+    addEventListener('hashchange', on)
+    return () => removeEventListener('hashchange', on)
+  }, [])
+  return [id, (next: string) => (location.hash = next)] as const
+}
+
 export function App() {
-  const [bd, setBd] = useState('blobs')
+  const [id, go] = useHashScreen('player')
+  const screen = screens[id]
   return (
-    <GlassProvider backdrop={backdrops[bd]}>
+    <GlassProvider backdrop={screen.backdrop}>
       <Toolbar
         className="topbar"
-        items={Object.keys(backdrops).map((id) => ({ id, label: id }))}
-        value={bd}
-        onChange={setBd}
+        items={Object.keys(screens).map((s) => ({ id: s, label: s }))}
+        value={id}
+        onChange={go}
       />
-      <div className="center">
-        <GlassCard style={{ width: 380, padding: 28 }}>
-          <h1>liquid glass</h1>
-          <p>refraction, rgb split, frost and a highlight that follows the pointer. the text is plain dom on top.</p>
-        </GlassCard>
-        <GlassCard radius={48} frost={0.1} refraction={40} style={{ width: 180, height: 180 }} />
-      </div>
+      {screen.view()}
       <Dock items={dockItems} />
     </GlassProvider>
   )
