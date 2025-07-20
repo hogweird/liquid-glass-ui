@@ -51,6 +51,7 @@ export class GlassRenderer {
   private light = { ...this.pointer }
   private raf = 0
   private dirty = true
+  private frames = 0
   private backdrop: Backdrop
   reducedMotion = false
 
@@ -150,6 +151,9 @@ export class GlassRenderer {
 
     const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
     list.sort((a, b) => a.o.z - b.o.z)
+    if (++this.frames % 120 === 0) {
+      console.log('panels', list.length, list.map((p) => p.el.className))
+    }
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
