@@ -316,3 +316,26 @@ button {
   border-radius: 4px;
   background: linear-gradient(90deg, #3dd6ff, #ff4f9a);
 }
+
+/* lock screen */
+.lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 110px;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+}
+
+.lock-date {
+  font-size: 20px;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.lock-time {
+  font-size: 112px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}

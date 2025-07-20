@@ -6,10 +6,12 @@ import { icons } from './components/icons'
 import { blobs } from './backdrops/blobs'
 import { testcard } from './backdrops/testcard'
 import { grid } from './backdrops/grid'
+import { aurora } from './backdrops/aurora'
 import type { Backdrop } from './backdrops/types'
 import { Player } from './demos/Player'
 import { Sandbox } from './demos/Sandbox'
 import { Dashboard } from './demos/Dashboard'
+import { LockScreen } from './demos/LockScreen'
 
 const dockItems: DockItem[] = [
   { id: 'music', label: 'Music', icon: icons.music, color: 'linear-gradient(160deg,#ff6a88,#ff2d55)' },
@@ -23,11 +25,13 @@ const dockItems: DockItem[] = [
 interface Screen {
   backdrop: Backdrop
   view: () => ReactNode
+  dock?: boolean
 }
 
 const screens: Record<string, Screen> = {
   player: { backdrop: blobs, view: () => <Player /> },
   dashboard: { backdrop: grid, view: () => <Dashboard /> },
+  lock: { backdrop: aurora, view: () => <LockScreen />, dock: false },
   sandbox: { backdrop: testcard, view: () => <Sandbox /> },
 }
 
@@ -57,7 +61,7 @@ export function App() {
         onChange={go}
       />
       {screen.view()}
-      <Dock items={dockItems} />
+      {screen.dock !== false && <Dock items={dockItems} />}
     </GlassProvider>
   )
 }
