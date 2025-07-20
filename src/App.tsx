@@ -5,9 +5,11 @@ import { Toolbar } from './components/Toolbar'
 import { icons } from './components/icons'
 import { blobs } from './backdrops/blobs'
 import { testcard } from './backdrops/testcard'
+import { grid } from './backdrops/grid'
 import type { Backdrop } from './backdrops/types'
 import { Player } from './demos/Player'
 import { Sandbox } from './demos/Sandbox'
+import { Dashboard } from './demos/Dashboard'
 
 const dockItems: DockItem[] = [
   { id: 'music', label: 'Music', icon: icons.music, color: 'linear-gradient(160deg,#ff6a88,#ff2d55)' },
@@ -25,6 +27,7 @@ interface Screen {
 
 const screens: Record<string, Screen> = {
   player: { backdrop: blobs, view: () => <Player /> },
+  dashboard: { backdrop: grid, view: () => <Dashboard /> },
   sandbox: { backdrop: testcard, view: () => <Sandbox /> },
 }
 
