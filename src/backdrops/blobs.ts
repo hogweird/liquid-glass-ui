@@ -38,6 +38,6 @@ export const blobs: Backdrop = {
       ctx.stroke()
     }
 
-    grain(ctx, w, h, 0.12)
+    grain(ctx, w, h, 0.05)
   },
 }
