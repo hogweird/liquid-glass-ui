@@ -65,4 +65,9 @@ export const icons = {
       <path d="M13 6v12l8.5-6zM3 6v12l8.5-6z" />
     </svg>
   ),
+  close: (
+    <svg viewBox="0 0 24 24" {...s}>
+      <path d="M6 6l12 12M18 6 6 18" />
+    </svg>
+  ),
 }

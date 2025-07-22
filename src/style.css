@@ -389,3 +389,87 @@ button {
   font-size: 15px;
   opacity: 0.9;
 }
+
+/* modal */
+.modal-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 8, 20, 0.45);
+  color: #fff;
+  font-family: system-ui, sans-serif;
+}
+
+.modal {
+  width: min(460px, 90vw);
+  padding: 22px 26px 26px;
+  border-radius: 28px;
+  animation: pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.modal-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.modal-x {
+  border: 0;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  cursor: pointer;
+  display: grid;
+}
+
+.tile-label-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: 0;
+  text-decoration: underline;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th {
+  text-align: left;
+  font-weight: 500;
+  opacity: 0.6;
+  padding: 6px 4px;
+}
+
+.table td {
+  padding: 8px 4px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}

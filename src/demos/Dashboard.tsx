@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { GlassCard } from '../components/GlassCard'
+import { Modal } from '../components/Modal'
 import { mulberry32 } from '../backdrops/noise'
 import { Bars, Sparkline } from './charts'
 
@@ -18,13 +20,14 @@ const frameTimes = walk(11, 32, 6.4, 0.9)
 const hourly = walk(5, 12, 60, 30)
 
 const regions = [
-  { name: 'lagoon', share: 0.42 },
-  { name: 'harbor', share: 0.27 },
-  { name: 'dunes', share: 0.18 },
-  { name: 'fjord', share: 0.13 },
+  { name: 'lagoon', share: 0.42, p95: 9.1, errors: 3 },
+  { name: 'harbor', share: 0.27, p95: 11.4, errors: 0 },
+  { name: 'dunes', share: 0.18, p95: 14.8, errors: 7 },
+  { name: 'fjord', share: 0.13, p95: 8.2, errors: 1 },
 ]
 
 export function Dashboard() {
+  const [details, setDetails] = useState(false)
   return (
     <div className="screen dash">
       <GlassCard className="tile">
@@ -44,7 +47,12 @@ export function Dashboard() {
         <Bars data={hourly} />
       </GlassCard>
       <GlassCard className="tile tile-wide">
-        <div className="tile-label">regions</div>
+        <div className="tile-label tile-label-row">
+          regions
+          <button className="link" onClick={() => setDetails(true)}>
+            details
+          </button>
+        </div>
         {regions.map((r) => (
           <div key={r.name} className="region">
             <span>{r.name}</span>
@@ -55,6 +63,31 @@ export function Dashboard() {
           </div>
         ))}
       </GlassCard>
+
+      {details && (
+        <Modal title="regions" onClose={() => setDetails(false)}>
+          <table className="table">
+            <thead>
+              <tr>
+                <th>region</th>
+                <th>share</th>
+                <th>p95 ms</th>
+                <th>errors</th>
+              </tr>
+            </thead>
+            <tbody>
+              {regions.map((r) => (
+                <tr key={r.name}>
+                  <td>{r.name}</td>
+                  <td>{Math.round(r.share * 100)}%</td>
+                  <td>{r.p95.toFixed(1)}</td>
+                  <td>{r.errors}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Modal>
+      )}
     </div>
   )
 }
