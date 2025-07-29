@@ -1,10 +1,13 @@
-import { createProgram, createTexture, getUniforms } from './gl'
+import { createProgram, createTarget, createTexture, deleteTarget, getUniforms, type Target } from './gl'
 import { toGlRect } from './math'
 import type { Backdrop } from '../backdrops/types'
 import fullscreenVert from './shaders/fullscreen.vert?raw'
 import backdropFrag from './shaders/backdrop.frag?raw'
 import panelVert from './shaders/panel.vert?raw'
 import glassFrag from './shaders/glass.frag?raw'
+import blurFrag from './shaders/blur.frag?raw'
+
+const BLUR_SPREAD = 1.5
 
 export interface PanelOptions {
   radius: number
@@ -43,7 +46,10 @@ export class GlassRenderer {
   private backdropU: Record<string, WebGLUniformLocation>
   private glassProg: WebGLProgram
   private glassU: Record<string, WebGLUniformLocation>
+  private blurProg: WebGLProgram
+  private blurU: Record<string, WebGLUniformLocation>
   private tex: WebGLTexture
+  private targets: Target[] = []
   private bd = document.createElement('canvas')
   private ctx = this.bd.getContext('2d')!
   private panels = new Set<Panel>()
@@ -51,7 +57,6 @@ export class GlassRenderer {
   private light = { ...this.pointer }
   private raf = 0
   private dirty = true
-  private frames = 0
   private backdrop: Backdrop
   reducedMotion = false
 
@@ -65,6 +70,8 @@ export class GlassRenderer {
     this.backdropU = getUniforms(gl, this.backdropProg)
     this.glassProg = createProgram(gl, panelVert, glassFrag)
     this.glassU = getUniforms(gl, this.glassProg)
+    this.blurProg = createProgram(gl, fullscreenVert, blurFrag)
+    this.blurU = getUniforms(gl, this.blurProg)
     this.tex = createTexture(gl)
   }
 
@@ -107,7 +114,34 @@ export class GlassRenderer {
     // backdrop at half css res, it's all soft anyway
     this.bd.width = Math.ceil(innerWidth / 2)
     this.bd.height = Math.ceil(innerHeight / 2)
+    // blur buffers at quarter css res
+    for (const t of this.targets) deleteTarget(this.gl, t)
+    const bw = Math.ceil(this.bd.width / 2)
+    const bh = Math.ceil(this.bd.height / 2)
+    this.targets = [createTarget(this.gl, bw, bh), createTarget(this.gl, bw, bh)]
     this.dirty = true
+  }
+
+  // separable gaussian, ping-pong between the two targets, ends up in targets[1]
+  private blur() {
+    const { gl } = this
+    const [a, b] = this.targets
+    gl.useProgram(this.blurProg)
+    gl.disable(gl.BLEND)
+    gl.viewport(0, 0, a.w, a.h)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.uniform1i(this.blurU.uTex, 0)
+    const pass = (src: WebGLTexture, dst: Target, dx: number, dy: number) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo)
+      gl.bindTexture(gl.TEXTURE_2D, src)
+      gl.uniform2f(this.blurU.uDir, dx / dst.w, dy / dst.h)
+      gl.drawArrays(gl.TRIANGLES, 0, 3)
+    }
+    pass(this.tex, a, BLUR_SPREAD, 0)
+    pass(a.tex, b, 0, BLUR_SPREAD)
+    pass(b.tex, a, BLUR_SPREAD * 2, 0)
+    pass(a.tex, b, 0, BLUR_SPREAD * 2)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
 
   private frame = (now: number) => {
@@ -120,11 +154,16 @@ export class GlassRenderer {
       // canvas rows go top-down, gl wants bottom-up
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.bd)
+      this.blur()
       this.dirty = false
     }
 
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.disable(gl.BLEND)
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, this.targets[1].tex)
+    gl.activeTexture(gl.TEXTURE0)
+    gl.bindTexture(gl.TEXTURE_2D, this.tex)
     gl.useProgram(this.backdropProg)
     gl.uniform1i(this.backdropU.uBackdrop, 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -144,16 +183,13 @@ export class GlassRenderer {
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
     gl.uniform1i(u.uBackdrop, 0)
+    gl.uniform1i(u.uBlurred, 1)
     gl.uniform2f(u.uResolution, canvas.width, canvas.height)
     gl.uniform2f(u.uPointer, this.light.x * dpr, canvas.height - this.light.y * dpr)
     gl.uniform1f(u.uDpr, dpr)
-    gl.uniform1f(u.uBlur, 4 * dpr)
 
     const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
     list.sort((a, b) => a.o.z - b.o.z)
-    if (++this.frames % 120 === 0) {
-      console.log('panels', list.length, list.map((p) => p.el.className))
-    }
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue

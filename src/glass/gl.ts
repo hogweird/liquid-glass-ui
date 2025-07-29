@@ -40,3 +40,25 @@ export function createTexture(gl: WebGL2RenderingContext) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   return tex
 }
+
+export interface Target {
+  tex: WebGLTexture
+  fbo: WebGLFramebuffer
+  w: number
+  h: number
+}
+
+export function createTarget(gl: WebGL2RenderingContext, w: number, h: number): Target {
+  const tex = createTexture(gl)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null)
+  const fbo = gl.createFramebuffer()!
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo)
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+  return { tex, fbo, w, h }
+}
+
+export function deleteTarget(gl: WebGL2RenderingContext, t: Target) {
+  gl.deleteFramebuffer(t.fbo)
+  gl.deleteTexture(t.tex)
+}

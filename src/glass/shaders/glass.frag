@@ -2,6 +2,7 @@
 precision highp float;
 
 uniform sampler2D uBackdrop;
+uniform sampler2D uBlurred;
 uniform vec2 uResolution;
 uniform vec4 uRect;
 uniform float uRadius;
@@ -9,7 +10,6 @@ uniform float uBevel;
 uniform float uRefraction;
 uniform float uAberration;
 uniform float uFrost;
-uniform float uBlur;
 uniform vec2 uPointer;
 uniform float uDpr;
 in vec2 vPx;
@@ -28,39 +28,32 @@ vec2 sdGrad(vec2 p, vec2 b, float r) {
   ) + 1e-6);
 }
 
-// TODO 81 taps, way too slow for more than one panel
-vec3 boxBlur(vec2 uv) {
-  vec3 acc = vec3(0.0);
-  vec2 stp = uBlur / uResolution;
-  for (int y = -4; y <= 4; y++) {
-    for (int x = -4; x <= 4; x++) {
-      acc += texture(uBackdrop, uv + vec2(x, y) * stp).rgb;
-    }
-  }
-  return acc / 81.0;
+// red bends less than blue
+vec3 sampleSplit(sampler2D tex, vec2 uv, vec2 off) {
+  return vec3(
+    texture(tex, uv + off * (1.0 - uAberration)).r,
+    texture(tex, uv + off).g,
+    texture(tex, uv + off * (1.0 + uAberration)).b
+  );
 }
 
 void main() {
   vec2 halfSize = uRect.zw * 0.5;
   vec2 p = vPx - (uRect.xy + halfSize);
-  float d = sdRoundRect(p, halfSize, uRadius);
+  float radius = min(uRadius, min(halfSize.x, halfSize.y));
+  float d = sdRoundRect(p, halfSize, radius);
   float a = clamp(0.5 - d, 0.0, 1.0);
 
-  float bevel = min(uBevel, uRadius);
+  // bevel wider than the radius puts a seam on the diagonals
+  float bevel = min(uBevel, radius);
   float t = clamp(1.0 + d / bevel, 0.0, 1.0);
   // quarter circle profile, slope blows up at the rim so clamp it
   float slope = t / sqrt(max(1.0 - t * t, 0.02));
-  vec3 n = normalize(vec3(sdGrad(p, halfSize, uRadius) * slope, 1.0));
+  vec3 n = normalize(vec3(sdGrad(p, halfSize, radius) * slope, 1.0));
 
   vec2 uv = vPx / uResolution;
   vec2 off = -n.xy * uRefraction / uResolution;
-  // red bends less than blue
-  vec3 col = vec3(
-    texture(uBackdrop, uv + off * (1.0 - uAberration)).r,
-    texture(uBackdrop, uv + off).g,
-    texture(uBackdrop, uv + off * (1.0 + uAberration)).b
-  );
-  col = mix(col, boxBlur(uv + off), uFrost);
+  vec3 col = mix(sampleSplit(uBackdrop, uv, off), sampleSplit(uBlurred, uv, off), uFrost);
   col = col * 1.04 + 0.04;
 
   // light hovers a bit above the screen, at the pointer
@@ -69,5 +62,6 @@ void main() {
   float spec = pow(max(dot(n, H), 0.0), 80.0) * t;
   float edge = smoothstep(-2.0 * uDpr, 0.0, d) * 0.35;
   col += spec * 0.9 + edge;
+
   outColor = vec4(col * a, a);
 }
