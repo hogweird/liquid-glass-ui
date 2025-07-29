@@ -7,7 +7,8 @@ import panelVert from './shaders/panel.vert?raw'
 import glassFrag from './shaders/glass.frag?raw'
 import blurFrag from './shaders/blur.frag?raw'
 
-const BLUR_SPREAD = 1.5
+const BLUR_SPREAD = 1.25
+const BLUR_PASSES = 3
 
 export interface PanelOptions {
   radius: number
@@ -137,10 +138,12 @@ export class GlassRenderer {
       gl.uniform2f(this.blurU.uDir, dx / dst.w, dy / dst.h)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }
-    pass(this.tex, a, BLUR_SPREAD, 0)
-    pass(a.tex, b, 0, BLUR_SPREAD)
-    pass(b.tex, a, BLUR_SPREAD * 2, 0)
-    pass(a.tex, b, 0, BLUR_SPREAD * 2)
+    let src = this.tex
+    for (let i = 1; i <= BLUR_PASSES; i++) {
+      pass(src, a, BLUR_SPREAD * i, 0)
+      pass(a.tex, b, 0, BLUR_SPREAD * i)
+      src = b.tex
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
   }
 
