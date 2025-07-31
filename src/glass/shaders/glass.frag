@@ -12,7 +12,6 @@ uniform float uAberration;
 uniform float uFrost;
 uniform vec2 uPointer;
 uniform float uDpr;
-uniform vec2 uVel; // px per frame, smoothed
 in vec2 vPx;
 out vec4 outColor;
 
@@ -41,9 +40,6 @@ vec3 sampleSplit(sampler2D tex, vec2 uv, vec2 off) {
 void main() {
   vec2 halfSize = uRect.zw * 0.5;
   vec2 p = vPx - (uRect.xy + halfSize);
-  // lean against the motion like a jelly
-  p.x += uVel.x * 0.6 * (p.y / halfSize.y);
-  p.y += uVel.y * 0.6 * (p.x / halfSize.x);
   float radius = min(uRadius, min(halfSize.x, halfSize.y));
   float d = sdRoundRect(p, halfSize, radius);
   float a = clamp(0.5 - d, 0.0, 1.0);

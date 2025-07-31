@@ -14,11 +14,6 @@ const BLUR_PASSES = 3
 interface Panel {
   el: HTMLElement
   opts: () => PanelOptions
-  // jelly
-  cx?: number
-  cy?: number
-  vx: number
-  vy: number
 }
 
 export class GlassRenderer {
@@ -61,7 +56,7 @@ export class GlassRenderer {
   }
 
   add(el: HTMLElement, opts: () => PanelOptions) {
-    const p: Panel = { el, opts, vx: 0, vy: 0 }
+    const p = { el, opts }
     this.panels.add(p)
     return () => {
       this.panels.delete(p)
@@ -170,19 +165,12 @@ export class GlassRenderer {
     gl.uniform2f(u.uPointer, this.light.x * dpr, canvas.height - this.light.y * dpr)
     gl.uniform1f(u.uDpr, dpr)
 
-    const list = [...this.panels].map((p) => ({ p, o: p.opts() }))
+    const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
     list.sort((a, b) => a.o.z - b.o.z)
-    for (const { p, o } of list) {
-      const r = p.el.getBoundingClientRect()
+    for (const { el, o } of list) {
+      const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
       const g = toGlRect(r, dpr, canvas.height)
-      const cx = g.x + g.w / 2
-      const cy = g.y + g.h / 2
-      p.vx = p.vx * 0.85 + (cx - (p.cx ?? cx)) * 0.5
-      p.vy = p.vy * 0.85 + (cy - (p.cy ?? cy)) * 0.5
-      p.cx = cx
-      p.cy = cy
-      gl.uniform2f(u.uVel, p.vx, p.vy)
       gl.uniform4f(u.uRect, g.x, g.y, g.w, g.h)
       gl.uniform1f(u.uRadius, o.radius * dpr)
       gl.uniform1f(u.uBevel, o.bevel * dpr)
