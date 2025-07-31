@@ -1,5 +1,5 @@
 import { useRef, type HTMLAttributes } from 'react'
-import type { PanelOptions } from '../glass/renderer'
+import type { PanelOptions } from '../glass/options'
 import { glassClass, useGlass } from './useGlass'
 
 type Props = HTMLAttributes<HTMLDivElement> & Partial<PanelOptions>

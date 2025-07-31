@@ -1,5 +1,6 @@
 import { createProgram, createTarget, createTexture, deleteTarget, getUniforms, type Target } from './gl'
 import { toGlRect } from './math'
+import type { PanelOptions } from './options'
 import type { Backdrop } from '../backdrops/types'
 import fullscreenVert from './shaders/fullscreen.vert?raw'
 import backdropFrag from './shaders/backdrop.frag?raw'
@@ -9,33 +10,6 @@ import blurFrag from './shaders/blur.frag?raw'
 
 const BLUR_SPREAD = 1.25
 const BLUR_PASSES = 3
-
-export interface PanelOptions {
-  radius: number
-  bevel: number
-  refraction: number
-  aberration: number
-  frost: number
-  z: number
-}
-
-export const defaultPanel: PanelOptions = {
-  radius: 24,
-  bevel: 20,
-  refraction: 24,
-  aberration: 0.12,
-  frost: 0.6,
-  z: 0,
-}
-
-export function resolveOptions(opts: Partial<PanelOptions>): PanelOptions {
-  const out = { ...defaultPanel }
-  for (const k of Object.keys(opts) as (keyof PanelOptions)[]) {
-    const v = opts[k]
-    if (v !== undefined) out[k] = v
-  }
-  return out
-}
 
 interface Panel {
   el: HTMLElement

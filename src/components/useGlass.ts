@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { resolveOptions, type PanelOptions } from '../glass/renderer'
+import { resolveOptions, type PanelOptions } from '../glass/options'
 import { useGlassContext, type GlassMode } from './GlassProvider'
 
 export function useGlass(ref: RefObject<HTMLElement | null>, opts: Partial<PanelOptions>): GlassMode {

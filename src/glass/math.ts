@@ -14,3 +14,11 @@ export function toGlRect(r: DOMRectReadOnly, dpr: number, canvasHeight: number):
     h: r.height * dpr,
   }
 }
+
+// same as sdRoundRect in glass.frag (keep in sync). p relative to center, b = half size
+export function sdRoundRect(px: number, py: number, bx: number, by: number, r: number) {
+  r = Math.min(r, bx, by)
+  const qx = Math.abs(px) - bx + r
+  const qy = Math.abs(py) - by + r
+  return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r
+}
