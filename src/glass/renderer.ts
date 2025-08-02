@@ -8,6 +8,8 @@ import panelVert from './shaders/panel.vert?raw'
 import glassFrag from './shaders/glass.frag?raw'
 import blurFrag from './shaders/blur.frag?raw'
 
+const DEBUG_MODES: Record<string, number> = { normals: 1, sdf: 2 }
+
 const BLUR_SPREAD = 1.25
 const BLUR_PASSES = 3
 
@@ -32,6 +34,7 @@ export class GlassRenderer {
   private light = { ...this.pointer }
   private raf = 0
   private dirty = true
+  private debug = DEBUG_MODES[new URLSearchParams(location.search).get('debug') ?? ''] ?? 0
   private backdrop: Backdrop
   reducedMotion = false
 
@@ -177,6 +180,7 @@ export class GlassRenderer {
     gl.uniform2f(u.uResolution, canvas.width, canvas.height)
     gl.uniform2f(u.uPointer, this.light.x * dpr, canvas.height - this.light.y * dpr)
     gl.uniform1f(u.uDpr, dpr)
+    gl.uniform1i(u.uDebug, this.debug)
 
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()

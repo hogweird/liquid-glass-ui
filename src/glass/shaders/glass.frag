@@ -13,6 +13,7 @@ uniform float uFrost;
 uniform vec2 uPointer;
 uniform float uDpr;
 uniform float uDim;
+uniform int uDebug; // 1 = normals, 2 = distance bands
 in vec2 vPx;
 out vec4 outColor;
 
@@ -51,6 +52,16 @@ void main() {
   // quarter circle profile, slope blows up at the rim so clamp it
   float slope = t / sqrt(max(1.0 - t * t, 0.02));
   vec3 n = normalize(vec3(sdGrad(p, halfSize, radius) * slope, 1.0));
+
+  if (uDebug == 1) {
+    outColor = vec4((n * 0.5 + 0.5) * a, a);
+    return;
+  }
+  if (uDebug == 2) {
+    float band = 0.5 + 0.5 * cos(d * 0.6 / uDpr);
+    outColor = vec4(vec3(band, t, 0.3) * a, a);
+    return;
+  }
 
   vec2 uv = vPx / uResolution;
   vec2 off = -n.xy * uRefraction / uResolution;
