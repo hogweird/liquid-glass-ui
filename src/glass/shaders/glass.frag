@@ -72,7 +72,8 @@ void main() {
   vec3 L = normalize(vec3(uPointer - vPx, 220.0 * uDpr));
   vec3 H = normalize(L + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, H), 0.0), 80.0) * t;
-  float edge = smoothstep(-2.0 * uDpr, 0.0, d) * 0.35;
+  // hairline at the very edge + a fainter one just inside
+  float edge = smoothstep(-1.2 * uDpr, 0.0, d) * 0.45 + smoothstep(-4.0 * uDpr, -2.0 * uDpr, d) * 0.08;
   col += spec * 0.9 + edge;
   col *= 1.0 - uDim;
 
