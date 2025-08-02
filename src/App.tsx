@@ -19,7 +19,12 @@ const dockItems: DockItem[] = [
   { id: 'mail', label: 'Mail', icon: icons.mail, color: 'linear-gradient(160deg,#6ac8ff,#2d7dff)' },
   { id: 'files', label: 'Files', icon: icons.folder, color: 'linear-gradient(160deg,#7ef0c1,#1fb57f)' },
   { id: 'night', label: 'Night', icon: icons.moon, color: 'linear-gradient(160deg,#a08bff,#5a3dff)' },
-  { id: 'settings', label: 'Settings', icon: icons.settings, color: 'linear-gradient(160deg,#c4c9d4,#7d8494)' },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: icons.settings,
+    color: 'linear-gradient(160deg,#c4c9d4,#7d8494)',
+  },
 ]
 
 interface Screen {
