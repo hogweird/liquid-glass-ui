@@ -5,6 +5,8 @@ export interface PanelOptions {
   aberration: number
   frost: number
   z: number
+  // dims everything below this panel (modals)
+  scrim: number
 }
 
 export const defaultPanel: PanelOptions = {
@@ -14,6 +16,7 @@ export const defaultPanel: PanelOptions = {
   aberration: 0.12,
   frost: 0.6,
   z: 0,
+  scrim: 0,
 }
 
 // skips undefined, otherwise <GlassCard frost={undefined}> wipes the default

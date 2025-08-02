@@ -12,6 +12,7 @@ uniform float uAberration;
 uniform float uFrost;
 uniform vec2 uPointer;
 uniform float uDpr;
+uniform float uDim;
 in vec2 vPx;
 out vec4 outColor;
 
@@ -62,6 +63,7 @@ void main() {
   float spec = pow(max(dot(n, H), 0.0), 80.0) * t;
   float edge = smoothstep(-2.0 * uDpr, 0.0, d) * 0.35;
   col += spec * 0.9 + edge;
+  col *= 1.0 - uDim;
 
   outColor = vec4(col * a, a);
 }

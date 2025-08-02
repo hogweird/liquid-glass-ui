@@ -135,6 +135,18 @@ export class GlassRenderer {
       this.dirty = false
     }
 
+    const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
+    list.sort((a, b) => a.o.z - b.o.z)
+    // the scrim lives in gl, a dom scrim would sit on top of the modal glass too
+    let scrim = 0
+    let scrimZ = Infinity
+    for (const { o } of list) {
+      if (o.scrim > scrim) {
+        scrim = o.scrim
+        scrimZ = o.z
+      }
+    }
+
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.disable(gl.BLEND)
     gl.activeTexture(gl.TEXTURE1)
@@ -143,6 +155,7 @@ export class GlassRenderer {
     gl.bindTexture(gl.TEXTURE_2D, this.tex)
     gl.useProgram(this.backdropProg)
     gl.uniform1i(this.backdropU.uBackdrop, 0)
+    gl.uniform1f(this.backdropU.uDim, scrim)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
 
     const dpr = devicePixelRatio
@@ -165,8 +178,6 @@ export class GlassRenderer {
     gl.uniform2f(u.uPointer, this.light.x * dpr, canvas.height - this.light.y * dpr)
     gl.uniform1f(u.uDpr, dpr)
 
-    const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
-    list.sort((a, b) => a.o.z - b.o.z)
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
@@ -177,6 +188,7 @@ export class GlassRenderer {
       gl.uniform1f(u.uRefraction, o.refraction * dpr)
       gl.uniform1f(u.uAberration, o.aberration)
       gl.uniform1f(u.uFrost, o.frost)
+      gl.uniform1f(u.uDim, o.z < scrimZ ? scrim : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
 
