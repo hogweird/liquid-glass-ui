@@ -185,7 +185,7 @@ export class GlassRenderer {
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
-      // respect css opacity so the glass fades with the elment (modal pop-in)
+      // respect css opacity so the glass fades with the element (modal pop-in)
       const alpha = parseFloat(getComputedStyle(el).opacity)
       if (alpha <= 0) continue
       const g = toGlRect(r, dpr, canvas.height)
