@@ -387,7 +387,7 @@ button {
   display: flex;
   align-items: center;
   font-size: 15px;
-  opacity: 0.9;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 /* modal */

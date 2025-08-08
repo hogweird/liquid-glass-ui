@@ -185,6 +185,9 @@ export class GlassRenderer {
     for (const { el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
+      // respect css opacity so the glass fades with the elment (modal pop-in)
+      const alpha = parseFloat(getComputedStyle(el).opacity)
+      if (alpha <= 0) continue
       const g = toGlRect(r, dpr, canvas.height)
       gl.uniform4f(u.uRect, g.x, g.y, g.w, g.h)
       gl.uniform1f(u.uRadius, o.radius * dpr)
@@ -193,6 +196,7 @@ export class GlassRenderer {
       gl.uniform1f(u.uAberration, o.aberration)
       gl.uniform1f(u.uFrost, o.frost)
       gl.uniform1f(u.uDim, o.z < scrimZ ? scrim : 0)
+      gl.uniform1f(u.uAlpha, alpha)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
 

@@ -13,6 +13,7 @@ uniform float uFrost;
 uniform vec2 uPointer;
 uniform float uDpr;
 uniform float uDim;
+uniform float uAlpha;
 uniform int uDebug; // 1 = normals, 2 = distance bands
 in vec2 vPx;
 out vec4 outColor;
@@ -77,5 +78,5 @@ void main() {
   col += spec * 0.9 + edge;
   col *= 1.0 - uDim;
 
-  outColor = vec4(col * a, a);
+  outColor = vec4(col * a, a) * uAlpha;
 }
