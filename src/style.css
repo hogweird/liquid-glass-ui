@@ -93,6 +93,9 @@ body {
   .dock-item {
     transition: none;
   }
+  .unlock span {
+    animation: none;
+  }
 }
 
 .screen {
@@ -387,7 +390,47 @@ button {
   display: flex;
   align-items: center;
   font-size: 15px;
-  color: rgba(255, 255, 255, 0.9);
+}
+
+.unlock span {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.5) 30%, #fff 50%, rgba(255, 255, 255, 0.5) 70%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 2.6s linear infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+.lock-btn {
+  position: fixed;
+  bottom: 36px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.lock-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.lock-btn-left {
+  left: 48px;
+}
+
+.lock-btn-right {
+  right: 48px;
 }
 
 /* modal */

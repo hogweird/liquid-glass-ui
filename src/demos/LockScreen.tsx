@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { GlassCard } from '../components/GlassCard'
+import { icons } from '../components/icons'
 
 function useNow(ms: number) {
   const [now, setNow] = useState(() => new Date())
@@ -70,8 +71,14 @@ export function LockScreen() {
         ))}
       </div>
 
+      <GlassCard radius={26} frost={0.3} refraction={20} className="lock-btn lock-btn-left" role="button">
+        {icons.torch}
+      </GlassCard>
       <GlassCard radius={28} frost={0.4} className="unlock">
-        swipe up to unlock
+        <span>swipe up to unlock</span>
+      </GlassCard>
+      <GlassCard radius={26} frost={0.3} refraction={20} className="lock-btn lock-btn-right" role="button">
+        {icons.camera}
       </GlassCard>
     </div>
   )

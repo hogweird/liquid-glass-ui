@@ -53,16 +53,21 @@ export const aurora: Backdrop = {
     }
     ctx.globalCompositeOperation = 'source-over'
 
-    // ridge, a crisp edge for the glass to bend
-    ctx.fillStyle = '#02040c'
-    ctx.beginPath()
-    ctx.moveTo(0, h)
-    for (let x = 0; x <= w + 4; x += 4) {
-      ctx.lineTo(x, h * (0.78 + 0.08 * noise2(x * 0.008, 99) + 0.03 * noise2(x * 0.04, 98)))
-    }
-    ctx.lineTo(w, h)
-    ctx.fill()
+    // ridges, crisp edges for the glass to bend. far one a bit lighter
+    ridge(ctx, w, h, '#0a1428', 0.7, 50)
+    ridge(ctx, w, h, '#02040c', 0.78, 99)
 
     grain(ctx, w, h, 0.05)
   },
+}
+
+function ridge(ctx: CanvasRenderingContext2D, w: number, h: number, color: string, base: number, seed: number) {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.moveTo(0, h)
+  for (let x = 0; x <= w + 4; x += 4) {
+    ctx.lineTo(x, h * (base + 0.08 * noise2(x * 0.008, seed) + 0.03 * noise2(x * 0.04, seed - 1)))
+  }
+  ctx.lineTo(w, h)
+  ctx.fill()
 }
