@@ -61,7 +61,14 @@ export const aurora: Backdrop = {
   },
 }
 
-function ridge(ctx: CanvasRenderingContext2D, w: number, h: number, color: string, base: number, seed: number) {
+function ridge(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  color: string,
+  base: number,
+  seed: number,
+) {
   ctx.fillStyle = color
   ctx.beginPath()
   ctx.moveTo(0, h)

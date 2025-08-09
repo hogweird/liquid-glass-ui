@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GlassCard } from '../components/GlassCard'
 import { icons } from '../components/icons'
 
@@ -31,6 +31,13 @@ export function Player() {
   const [pos, setPos] = useState(0)
   const [playing, setPlaying] = useState(false)
   const track = tracks[index]
+  const barRef = useRef<HTMLDivElement>(null)
+
+  const seek = (clientX: number) => {
+    const r = barRef.current!.getBoundingClientRect()
+    const f = Math.min(1, Math.max(0, (clientX - r.left) / r.width))
+    setPos(f * track.length)
+  }
 
   useEffect(() => {
     if (!playing) return
@@ -58,8 +65,20 @@ export function Player() {
           <div className="player-title">{track.title}</div>
           <div className="player-artist">{track.artist}</div>
         </div>
-        <div className="progress">
-          <div className="progress-fill" style={{ width: `${(pos / track.length) * 100}%` }} />
+        <div
+          ref={barRef}
+          className="progress-hit"
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            seek(e.clientX)
+          }}
+          onPointerMove={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) seek(e.clientX)
+          }}
+        >
+          <div className="progress">
+            <div className="progress-fill" style={{ width: `${(pos / track.length) * 100}%` }} />
+          </div>
         </div>
         <div className="progress-times">
           <span>{fmt(pos)}</span>
