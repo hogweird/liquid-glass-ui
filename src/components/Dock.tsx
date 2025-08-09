@@ -52,6 +52,7 @@ export function Dock({ items }: { items: DockItem[] }) {
             key={it.id}
             className="dock-item"
             title={it.label}
+            data-label={it.label}
             style={{ background: it.color, width: size, height: size }}
           >
             {it.icon}
