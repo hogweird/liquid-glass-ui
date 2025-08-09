@@ -11,11 +11,26 @@ interface Props {
 
 export function Modal({ title, onClose, children }: Props) {
   const ref = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<HTMLButtonElement>(null)
   const mode = useGlass(ref, { radius: 28, frost: 0.85, refraction: 30, z: 10, scrim: 0.45 })
+
+  useEffect(() => {
+    closeRef.current?.focus()
+  }, [])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
+      // wip: keep tab inside the dialog. shift+tab still gets out, TODO
+      if (e.key === 'Tab' && !e.shiftKey && ref.current) {
+        const f = ref.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+        )
+        if (document.activeElement === f[f.length - 1]) {
+          e.preventDefault()
+          f[0]?.focus()
+        }
+      }
     }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
@@ -34,7 +49,7 @@ export function Modal({ title, onClose, children }: Props) {
       >
         <div className="modal-head">
           <h2>{title}</h2>
-          <button className="modal-x" onClick={onClose} aria-label="close">
+          <button ref={closeRef} className="modal-x" onClick={onClose} aria-label="close">
             {icons.close}
           </button>
         </div>
