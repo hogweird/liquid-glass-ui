@@ -14,6 +14,7 @@ uniform vec2 uPointer;
 uniform float uDpr;
 uniform float uDim;
 uniform float uAlpha;
+uniform float uHover;
 uniform int uDebug; // 1 = normals, 2 = distance bands
 in vec2 vPx;
 out vec4 outColor;
@@ -75,7 +76,7 @@ void main() {
   float spec = pow(max(dot(n, H), 0.0), 80.0) * t;
   // hairline at the very edge + a fainter one just inside
   float edge = smoothstep(-1.2 * uDpr, 0.0, d) * 0.45 + smoothstep(-4.0 * uDpr, -2.0 * uDpr, d) * 0.08;
-  col += spec * 0.9 + edge;
+  col += (spec * 0.9 + edge) * (1.0 + 0.8 * uHover) + 0.025 * uHover;
   col *= 1.0 - uDim;
 
   outColor = vec4(col * a, a) * uAlpha;

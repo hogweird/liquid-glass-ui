@@ -1,5 +1,5 @@
 import { createProgram, createTarget, createTexture, deleteTarget, getUniforms, type Target } from './gl'
-import { toGlRect } from './math'
+import { sdRoundRect, toGlRect } from './math'
 import type { PanelOptions } from './options'
 import type { Backdrop } from '../backdrops/types'
 import fullscreenVert from './shaders/fullscreen.vert?raw'
@@ -16,6 +16,7 @@ const BLUR_PASSES = 3
 interface Panel {
   el: HTMLElement
   opts: () => PanelOptions
+  hover: number
 }
 
 export class GlassRenderer {
@@ -59,7 +60,7 @@ export class GlassRenderer {
   }
 
   add(el: HTMLElement, opts: () => PanelOptions) {
-    const p = { el, opts }
+    const p: Panel = { el, opts, hover: 0 }
     this.panels.add(p)
     return () => {
       this.panels.delete(p)
@@ -138,7 +139,7 @@ export class GlassRenderer {
       this.dirty = false
     }
 
-    const list = [...this.panels].map((p) => ({ el: p.el, o: p.opts() }))
+    const list = [...this.panels].map((p) => ({ p, el: p.el, o: p.opts() }))
     list.sort((a, b) => a.o.z - b.o.z)
     // the scrim lives in gl, a dom scrim would sit on top of the modal glass too
     let scrim = 0
@@ -182,7 +183,7 @@ export class GlassRenderer {
     gl.uniform1f(u.uDpr, dpr)
     gl.uniform1i(u.uDebug, this.debug)
 
-    for (const { el, o } of list) {
+    for (const { p, el, o } of list) {
       const r = el.getBoundingClientRect()
       if (r.width === 0 || r.height === 0) continue
       // respect css opacity so the glass fades with the element (modal pop-in)
@@ -197,6 +198,18 @@ export class GlassRenderer {
       gl.uniform1f(u.uFrost, o.frost)
       gl.uniform1f(u.uDim, o.z < scrimZ ? scrim : 0)
       gl.uniform1f(u.uAlpha, alpha)
+
+      const inside =
+        sdRoundRect(
+          this.pointer.x - (r.left + r.width / 2),
+          this.pointer.y - (r.top + r.height / 2),
+          r.width / 2,
+          r.height / 2,
+          o.radius,
+        ) < 0
+      const target = inside ? 1 : 0
+      p.hover = this.reducedMotion ? target : p.hover + (target - p.hover) * 0.15
+      gl.uniform1f(u.uHover, p.hover)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
     }
 
