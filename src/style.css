@@ -113,6 +113,30 @@ body {
   height: 50%;
 }
 
+@media (max-width: 760px) {
+  .screen {
+    padding-top: 72px;
+  }
+  .dash {
+    grid-template-columns: 1fr;
+  }
+  .tile-wide {
+    grid-column: auto;
+  }
+  .player {
+    flex-direction: column;
+  }
+  .queue {
+    width: 320px;
+  }
+  .lock {
+    padding-top: 80px;
+  }
+  .lock-time {
+    font-size: 84px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dock-item {
     transition: none;
@@ -382,7 +406,7 @@ button {
   flex-direction: column;
   gap: 10px;
   margin-top: 40px;
-  width: 380px;
+  width: min(380px, 92vw);
 }
 
 .note {
