@@ -49,10 +49,18 @@ export function GlassProvider({ backdrop, children }: { backdrop: Backdrop; chil
       setMode('css')
       return
     }
+    // gpu reset / too many contexts -> black screen otherwise
+    const onLost = (e: Event) => {
+      e.preventDefault()
+      console.warn('webgl context lost, switching to backdrop-filter')
+      setMode('css')
+    }
+    canvas.addEventListener('webglcontextlost', onLost)
     const r = new GlassRenderer(canvas, gl, backdropRef.current)
     r.start()
     setRenderer(r)
     return () => {
+      canvas.removeEventListener('webglcontextlost', onLost)
       r.stop()
       setRenderer(null)
     }
