@@ -51,7 +51,7 @@ export function Dock({ items }: { items: DockItem[] }) {
           <button
             key={it.id}
             className="dock-item"
-            title={it.label}
+            aria-label={it.label}
             data-label={it.label}
             style={{ background: it.color, width: size, height: size }}
           >
