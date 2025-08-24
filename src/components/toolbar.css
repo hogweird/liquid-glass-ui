@@ -6,6 +6,7 @@
 }
 
 .toolbar-btn {
+  position: relative;
   border: 0;
   background: transparent;
   color: inherit;
@@ -23,8 +24,25 @@
 
 .toolbar-btn.is-active {
   opacity: 1;
+}
+
+.toolbar-pill {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  border-radius: 17px;
   background: rgba(255, 255, 255, 0.22);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    width 0.35s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbar-pill {
+    transition: none;
+  }
 }
 
 .topbar {
