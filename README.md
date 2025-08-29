@@ -32,24 +32,27 @@ url flags:
   mixed with a pre-blurred copy (frost)
 - blur: quarter res, separable gaussian, 3 passes
 - light sits a bit above the pointer, blinn-phong on the bevel normals
-- no webgl2 -> `backdrop-filter: blur()` and the backdrop canvas shown as is
+- no webgl2 (or the context gets lost) -> `backdrop-filter: blur()` and the backdrop canvas shown as is
 - `prefers-reduced-motion` freezes the backdrop, parks the light, no dock magnification
 
 ## components
 
 - `GlassProvider` - canvas + renderer, takes a backdrop
 - `GlassCard` - basic panel. radius, bevel, refraction, aberration, frost
-- `Dock` - magnifies on hover
-- `Toolbar` - segmented thing at the top
+- `Dock` - magnifies on hover, tooltips
+- `Toolbar` - segmented thing at the top, sliding pill
 - `Modal` - kind of works, see below
 
 ## limitations / todo
 
 - the glass only sees the procedural backdrop. capturing arbitrary dom into a texture is out of scope, so text
   and other glass behind a panel are not refracted
-- modal: no focus trap, text of the cards behind it is not dimmed (only their glass)
-- toolbar active state just jumps
-- shots: `npm run shots` (playwright, needs a browser)
+- modal: text of the cards behind it is not dimmed (only their glass). focus trap is half done, shift+tab
+  gets out, focus doesn't go back to the button that opened it
+- one blur radius for everything, `frost` only mixes between sharp and blurred
+- glass lags a frame behind the dom when scrolling fast (rects are read in rAF)
+- nested glass (glass on glass) just draws on top, no refraction of the panel below
+- tests: `npm test` (only the math), shots: `npm run shots` (playwright, needs a browser)
 
 ![dashboard](docs/dashboard.png)
 ![lock](docs/lock.png)
